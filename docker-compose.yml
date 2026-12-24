@@ -1,0 +1,65 @@
+name: aegisops
+x-runtime: &runtime
+  SANDBOX_ADMIN_TOKEN: ${SANDBOX_ADMIN_TOKEN:-}
+  LIVE_DEPS: "1"
+  PGHOST: postgres
+  PGPORT: "5432"
+  PGDATABASE: ${POSTGRES_DB:-aegisops}
+  PGUSER: ${POSTGRES_USER:-aegisops}
+  PGPASSWORD: ${POSTGRES_PASSWORD:-local-demo-only}
+  REDIS_URL: redis://redis:6379/0
+x-app: &app
+  build: ./sandbox-app
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-aegisops}
+      POSTGRES_USER: ${POSTGRES_USER:-aegisops}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-demo-only}
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 3s
+      timeout: 2s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+  order-gateway:
+    <<: *app
+    environment:
+      <<: *runtime
+      SERVICE_NAME: order-gateway
+    command: ["--port", "8001"]
+    ports: ["127.0.0.1:8001:8001"]
+  inventory-service:
+    <<: *app
+    environment:
+      <<: *runtime
+      SERVICE_NAME: inventory-service
+    command: ["--port", "8002"]
+    ports: ["127.0.0.1:8002:8002"]
+  payment-worker:
+    <<: *app
+    environment:
+      <<: *runtime
+      SERVICE_NAME: payment-worker
+    command: ["--port", "8003"]
+    ports: ["127.0.0.1:8003:8003"]
+volumes:
+  pgdata:

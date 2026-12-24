@@ -1,0 +1,1136 @@
+[
+  {
+    "case_id": "C01",
+    "category": "slow_sql",
+    "service_name": "inventory-service",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "p95_ms": 245
+      },
+      "inventory-service": {
+        "db_pool_usage": 1,
+        "p95_ms": 190
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L01-0",
+        "service_name": "inventory-service",
+        "message": "slow_sql 库存查询排队 190ms",
+        "request_id": "req-1"
+      },
+      {
+        "log_id": "L01-1",
+        "service_name": "inventory-service",
+        "message": "请求失败或延迟",
+        "request_id": "req-1"
+      }
+    ],
+    "change_events": [],
+    "expected_root_cause_service": "inventory-service",
+    "expected_action_type": "terminate_slow_queries",
+    "expected_evidence_ids": [
+      "L01-0"
+    ],
+    "expected_runbook_doc_id": "rb01"
+  },
+  {
+    "case_id": "C02",
+    "category": "slow_sql",
+    "service_name": "order-gateway",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "p95_ms": 245
+      },
+      "inventory-service": {
+        "db_pool_usage": 1,
+        "p95_ms": 480
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L02-0",
+        "service_name": "inventory-service",
+        "message": "唯一查询槽占用，库存 SQL 等待 480ms",
+        "request_id": "req-2"
+      },
+      {
+        "log_id": "L02-1",
+        "service_name": "order-gateway",
+        "message": "重试预算耗尽",
+        "request_id": "req-2"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "0000002",
+        "service_name": "order-gateway",
+        "summary": "更新日志采样率"
+      }
+    ],
+    "expected_root_cause_service": "inventory-service",
+    "expected_action_type": "terminate_slow_queries",
+    "expected_evidence_ids": [
+      "L02-0"
+    ],
+    "expected_runbook_doc_id": "rb01"
+  },
+  {
+    "case_id": "C03",
+    "category": "slow_sql",
+    "service_name": "inventory-service",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "p95_ms": 245
+      },
+      "inventory-service": {
+        "db_pool_usage": 1,
+        "p95_ms": 165
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L03-0",
+        "service_name": "payment-worker",
+        "message": "历史 504 已恢复",
+        "request_id": "old"
+      },
+      {
+        "log_id": "L03-1",
+        "service_name": "inventory-service",
+        "message": "库存 P95 超过 150ms，数据库等待事件激增",
+        "request_id": "req-3"
+      },
+      {
+        "log_id": "L03-2",
+        "service_name": "inventory-service",
+        "message": "健康探测间歇失败",
+        "request_id": "req-3"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "0000003",
+        "service_name": "inventory-service",
+        "summary": "更新日志采样率"
+      }
+    ],
+    "expected_root_cause_service": "inventory-service",
+    "expected_action_type": "terminate_slow_queries",
+    "expected_evidence_ids": [
+      "L03-1"
+    ],
+    "expected_runbook_doc_id": "rb01"
+  },
+  {
+    "case_id": "C04",
+    "category": "slow_sql",
+    "service_name": "payment-worker",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "p95_ms": 245
+      },
+      "inventory-service": {
+        "db_pool_usage": 1,
+        "p95_ms": 360
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L04-0",
+        "service_name": "payment-worker",
+        "message": "旁路 slow_sql 已结束",
+        "request_id": "old"
+      },
+      {
+        "log_id": "L04-1",
+        "service_name": "inventory-service",
+        "message": "slow_sql 锁等待，库存请求仍在排队",
+        "request_id": "req-4"
+      },
+      {
+        "log_id": "L04-2",
+        "service_name": "payment-worker",
+        "message": "订单处理异常",
+        "request_id": "req-4"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "0000004",
+        "service_name": "payment-worker",
+        "summary": "更新日志采样率"
+      }
+    ],
+    "expected_root_cause_service": "inventory-service",
+    "expected_action_type": "terminate_slow_queries",
+    "expected_evidence_ids": [
+      "L04-1"
+    ],
+    "expected_runbook_doc_id": "rb01"
+  },
+  {
+    "case_id": "C05",
+    "category": "slow_sql",
+    "service_name": "order-gateway",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "p95_ms": 245
+      },
+      "inventory-service": {
+        "db_pool_usage": 1,
+        "p95_ms": 501
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L05-0",
+        "service_name": "payment-worker",
+        "message": "上个窗口 bad_config 已回滚",
+        "request_id": "old"
+      },
+      {
+        "log_id": "L05-1",
+        "service_name": "inventory-service",
+        "message": "库存查询排队，压测结束后连接未释放",
+        "request_id": "req-5"
+      },
+      {
+        "log_id": "L05-2",
+        "service_name": "order-gateway",
+        "message": "请求延迟上升",
+        "request_id": "req-5"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "0000005",
+        "service_name": "order-gateway",
+        "summary": "更新日志采样率"
+      }
+    ],
+    "expected_root_cause_service": "inventory-service",
+    "expected_action_type": "terminate_slow_queries",
+    "expected_evidence_ids": [
+      "L05-1"
+    ],
+    "expected_runbook_doc_id": "rb01"
+  },
+  {
+    "case_id": "C06",
+    "category": "slow_sql",
+    "service_name": "inventory-service",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "p95_ms": 245
+      },
+      "inventory-service": {
+        "db_pool_usage": 1,
+        "p95_ms": 600
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L06-0",
+        "service_name": "payment-worker",
+        "message": "独立请求的 Redis 超时已恢复",
+        "request_id": "old"
+      },
+      {
+        "log_id": "L06-1",
+        "service_name": "inventory-service",
+        "message": "数据库慢查询阻塞库存，订单延迟上升",
+        "request_id": "req-6"
+      },
+      {
+        "log_id": "L06-2",
+        "service_name": "inventory-service",
+        "message": "告警重复投递",
+        "request_id": "req-6"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "0000006",
+        "service_name": "inventory-service",
+        "summary": "更新日志采样率"
+      }
+    ],
+    "expected_root_cause_service": "inventory-service",
+    "expected_action_type": "terminate_slow_queries",
+    "expected_evidence_ids": [
+      "L06-1"
+    ],
+    "expected_runbook_doc_id": "rb01"
+  },
+  {
+    "case_id": "C07",
+    "category": "bad_config",
+    "service_name": "order-gateway",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "config_version": "v2.4.1-bad",
+        "error_rate": 1
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L07-0",
+        "service_name": "order-gateway",
+        "message": "bad_config 发布后 500",
+        "request_id": "req-7"
+      },
+      {
+        "log_id": "L07-1",
+        "service_name": "order-gateway",
+        "message": "请求失败或延迟",
+        "request_id": "req-7"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "0000007",
+        "service_name": "order-gateway",
+        "summary": "路由升级至 v2.4.1-bad"
+      }
+    ],
+    "expected_root_cause_service": "order-gateway",
+    "expected_action_type": "rollback_config",
+    "expected_evidence_ids": [
+      "L07-0"
+    ],
+    "expected_runbook_doc_id": "rb02"
+  },
+  {
+    "case_id": "C08",
+    "category": "bad_config",
+    "service_name": "order-gateway",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "config_version": "v2.4.1-bad",
+        "error_rate": 1
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L08-0",
+        "service_name": "order-gateway",
+        "message": "路由配置 v2.4.1-bad 无法解析，500",
+        "request_id": "req-8"
+      },
+      {
+        "log_id": "L08-1",
+        "service_name": "order-gateway",
+        "message": "重试预算耗尽",
+        "request_id": "req-8"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "0000008",
+        "service_name": "order-gateway",
+        "summary": "路由升级至 v2.4.1-bad"
+      }
+    ],
+    "expected_root_cause_service": "order-gateway",
+    "expected_action_type": "rollback_config",
+    "expected_evidence_ids": [
+      "L08-0"
+    ],
+    "expected_runbook_doc_id": "rb02"
+  },
+  {
+    "case_id": "C09",
+    "category": "bad_config",
+    "service_name": "inventory-service",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "config_version": "v2.4.1-bad",
+        "error_rate": 1
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L09-0",
+        "service_name": "order-gateway",
+        "message": "历史 504 已恢复",
+        "request_id": "old"
+      },
+      {
+        "log_id": "L09-1",
+        "service_name": "order-gateway",
+        "message": "配置不兼容，下游未收到请求",
+        "request_id": "req-9"
+      },
+      {
+        "log_id": "L09-2",
+        "service_name": "inventory-service",
+        "message": "健康探测间歇失败",
+        "request_id": "req-9"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "0000009",
+        "service_name": "order-gateway",
+        "summary": "路由升级至 v2.4.1-bad"
+      }
+    ],
+    "expected_root_cause_service": "order-gateway",
+    "expected_action_type": "rollback_config",
+    "expected_evidence_ids": [
+      "L09-1"
+    ],
+    "expected_runbook_doc_id": "rb02"
+  },
+  {
+    "case_id": "C10",
+    "category": "bad_config",
+    "service_name": "payment-worker",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "config_version": "v2.4.1-bad",
+        "error_rate": 1
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L10-0",
+        "service_name": "order-gateway",
+        "message": "旁路 slow_sql 已结束",
+        "request_id": "old"
+      },
+      {
+        "log_id": "L10-1",
+        "service_name": "order-gateway",
+        "message": "发布后所有订单 500，路由加载失败",
+        "request_id": "req-10"
+      },
+      {
+        "log_id": "L10-2",
+        "service_name": "payment-worker",
+        "message": "订单处理异常",
+        "request_id": "req-10"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "000000a",
+        "service_name": "order-gateway",
+        "summary": "路由升级至 v2.4.1-bad"
+      }
+    ],
+    "expected_root_cause_service": "order-gateway",
+    "expected_action_type": "rollback_config",
+    "expected_evidence_ids": [
+      "L10-1"
+    ],
+    "expected_runbook_doc_id": "rb02"
+  },
+  {
+    "case_id": "C11",
+    "category": "bad_config",
+    "service_name": "order-gateway",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "config_version": "v2.4.1-bad",
+        "error_rate": 1
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L11-0",
+        "service_name": "order-gateway",
+        "message": "上个窗口 bad_config 已回滚",
+        "request_id": "old"
+      },
+      {
+        "log_id": "L11-1",
+        "service_name": "order-gateway",
+        "message": "入口配置版本错误，库存流量归零",
+        "request_id": "req-11"
+      },
+      {
+        "log_id": "L11-2",
+        "service_name": "order-gateway",
+        "message": "请求延迟上升",
+        "request_id": "req-11"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "000000b",
+        "service_name": "order-gateway",
+        "summary": "路由升级至 v2.4.1-bad"
+      }
+    ],
+    "expected_root_cause_service": "order-gateway",
+    "expected_action_type": "rollback_config",
+    "expected_evidence_ids": [
+      "L11-1"
+    ],
+    "expected_runbook_doc_id": "rb02"
+  },
+  {
+    "case_id": "C12",
+    "category": "bad_config",
+    "service_name": "inventory-service",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "config_version": "v2.4.1-bad",
+        "error_rate": 1
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L12-0",
+        "service_name": "order-gateway",
+        "message": "独立请求的 Redis 超时已恢复",
+        "request_id": "old"
+      },
+      {
+        "log_id": "L12-1",
+        "service_name": "order-gateway",
+        "message": "配置差异导致路由失效，首条 500 紧随部署",
+        "request_id": "req-12"
+      },
+      {
+        "log_id": "L12-2",
+        "service_name": "inventory-service",
+        "message": "告警重复投递",
+        "request_id": "req-12"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "000000c",
+        "service_name": "order-gateway",
+        "summary": "路由升级至 v2.4.1-bad"
+      }
+    ],
+    "expected_root_cause_service": "order-gateway",
+    "expected_action_type": "rollback_config",
+    "expected_evidence_ids": [
+      "L12-1"
+    ],
+    "expected_runbook_doc_id": "rb02"
+  },
+  {
+    "case_id": "C13",
+    "category": "downstream_timeout",
+    "service_name": "payment-worker",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "p95_ms": 245
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "memory_mb": 512,
+        "status": 504
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L13-0",
+        "service_name": "payment-worker",
+        "message": "downstream_timeout 支付超时 504",
+        "request_id": "req-13"
+      },
+      {
+        "log_id": "L13-1",
+        "service_name": "payment-worker",
+        "message": "请求失败或延迟",
+        "request_id": "req-13"
+      }
+    ],
+    "change_events": [],
+    "expected_root_cause_service": "payment-worker",
+    "expected_action_type": "reset_worker_state",
+    "expected_evidence_ids": [
+      "L13-0"
+    ],
+    "expected_runbook_doc_id": "rb03"
+  },
+  {
+    "case_id": "C14",
+    "category": "downstream_timeout",
+    "service_name": "order-gateway",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "p95_ms": 245
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "memory_mb": 594,
+        "status": 504
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L14-0",
+        "service_name": "payment-worker",
+        "message": "支付 504，工作队列积压",
+        "request_id": "req-14"
+      },
+      {
+        "log_id": "L14-1",
+        "service_name": "order-gateway",
+        "message": "重试预算耗尽",
+        "request_id": "req-14"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "000000e",
+        "service_name": "order-gateway",
+        "summary": "更新日志采样率"
+      }
+    ],
+    "expected_root_cause_service": "payment-worker",
+    "expected_action_type": "reset_worker_state",
+    "expected_evidence_ids": [
+      "L14-0"
+    ],
+    "expected_runbook_doc_id": "rb03"
+  },
+  {
+    "case_id": "C15",
+    "category": "downstream_timeout",
+    "service_name": "inventory-service",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "p95_ms": 245
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "memory_mb": 676,
+        "status": 504
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L15-0",
+        "service_name": "inventory-service",
+        "message": "历史 504 已恢复",
+        "request_id": "old"
+      },
+      {
+        "log_id": "L15-1",
+        "service_name": "payment-worker",
+        "message": "Redis 超时，支付内存上升",
+        "request_id": "req-15"
+      },
+      {
+        "log_id": "L15-2",
+        "service_name": "inventory-service",
+        "message": "健康探测间歇失败",
+        "request_id": "req-15"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "000000f",
+        "service_name": "inventory-service",
+        "summary": "更新日志采样率"
+      }
+    ],
+    "expected_root_cause_service": "payment-worker",
+    "expected_action_type": "reset_worker_state",
+    "expected_evidence_ids": [
+      "L15-1"
+    ],
+    "expected_runbook_doc_id": "rb03"
+  },
+  {
+    "case_id": "C16",
+    "category": "downstream_timeout",
+    "service_name": "payment-worker",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "p95_ms": 245
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "memory_mb": 758,
+        "status": 504
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L16-0",
+        "service_name": "inventory-service",
+        "message": "旁路 slow_sql 已结束",
+        "request_id": "old"
+      },
+      {
+        "log_id": "L16-1",
+        "service_name": "payment-worker",
+        "message": "支付积压，重试放大 504",
+        "request_id": "req-16"
+      },
+      {
+        "log_id": "L16-2",
+        "service_name": "payment-worker",
+        "message": "订单处理异常",
+        "request_id": "req-16"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "0000010",
+        "service_name": "payment-worker",
+        "summary": "更新日志采样率"
+      }
+    ],
+    "expected_root_cause_service": "payment-worker",
+    "expected_action_type": "reset_worker_state",
+    "expected_evidence_ids": [
+      "L16-1"
+    ],
+    "expected_runbook_doc_id": "rb03"
+  },
+  {
+    "case_id": "C17",
+    "category": "downstream_timeout",
+    "service_name": "order-gateway",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "p95_ms": 245
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "memory_mb": 840,
+        "status": 504
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L17-0",
+        "service_name": "inventory-service",
+        "message": "上个窗口 bad_config 已回滚",
+        "request_id": "old"
+      },
+      {
+        "log_id": "L17-1",
+        "service_name": "payment-worker",
+        "message": "缓存无响应，支付请求等待超时",
+        "request_id": "req-17"
+      },
+      {
+        "log_id": "L17-2",
+        "service_name": "order-gateway",
+        "message": "请求延迟上升",
+        "request_id": "req-17"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "0000011",
+        "service_name": "order-gateway",
+        "summary": "更新日志采样率"
+      }
+    ],
+    "expected_root_cause_service": "payment-worker",
+    "expected_action_type": "reset_worker_state",
+    "expected_evidence_ids": [
+      "L17-1"
+    ],
+    "expected_runbook_doc_id": "rb03"
+  },
+  {
+    "case_id": "C18",
+    "category": "downstream_timeout",
+    "service_name": "inventory-service",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "p95_ms": 245
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "memory_mb": 922,
+        "status": 504
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L18-0",
+        "service_name": "inventory-service",
+        "message": "独立请求的 Redis 超时已恢复",
+        "request_id": "old"
+      },
+      {
+        "log_id": "L18-1",
+        "service_name": "payment-worker",
+        "message": "支付工作状态积压，Redis 请求超时",
+        "request_id": "req-18"
+      },
+      {
+        "log_id": "L18-2",
+        "service_name": "inventory-service",
+        "message": "告警重复投递",
+        "request_id": "req-18"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "0000012",
+        "service_name": "inventory-service",
+        "summary": "更新日志采样率"
+      }
+    ],
+    "expected_root_cause_service": "payment-worker",
+    "expected_action_type": "reset_worker_state",
+    "expected_evidence_ids": [
+      "L18-1"
+    ],
+    "expected_runbook_doc_id": "rb03"
+  },
+  {
+    "case_id": "C19",
+    "category": "alert_storm",
+    "service_name": "order-gateway",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "alert_count": 80,
+        "affected_services": 3
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L19-0",
+        "service_name": "order-gateway",
+        "message": "alert_storm 入口注入，关联告警",
+        "request_id": "req-19"
+      },
+      {
+        "log_id": "L19-1",
+        "service_name": "order-gateway",
+        "message": "请求失败或延迟",
+        "request_id": "req-19"
+      }
+    ],
+    "change_events": [],
+    "expected_root_cause_service": "order-gateway",
+    "expected_action_type": "clear_alert_storm",
+    "expected_evidence_ids": [
+      "L19-0"
+    ],
+    "expected_runbook_doc_id": "rb04"
+  },
+  {
+    "case_id": "C20",
+    "category": "alert_storm",
+    "service_name": "order-gateway",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "alert_count": 130,
+        "affected_services": 3
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L20-0",
+        "service_name": "order-gateway",
+        "message": "演练标记触发三服务重复通知",
+        "request_id": "req-20"
+      },
+      {
+        "log_id": "L20-1",
+        "service_name": "order-gateway",
+        "message": "重试预算耗尽",
+        "request_id": "req-20"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "0000014",
+        "service_name": "order-gateway",
+        "summary": "更新日志采样率"
+      }
+    ],
+    "expected_root_cause_service": "order-gateway",
+    "expected_action_type": "clear_alert_storm",
+    "expected_evidence_ids": [
+      "L20-0"
+    ],
+    "expected_runbook_doc_id": "rb04"
+  },
+  {
+    "case_id": "C21",
+    "category": "alert_storm",
+    "service_name": "inventory-service",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "alert_count": 180,
+        "affected_services": 3
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L21-0",
+        "service_name": "payment-worker",
+        "message": "历史 504 已恢复",
+        "request_id": "old"
+      },
+      {
+        "log_id": "L21-1",
+        "service_name": "order-gateway",
+        "message": "入口注入导致三端共享请求 ID 的错误",
+        "request_id": "req-21"
+      },
+      {
+        "log_id": "L21-2",
+        "service_name": "inventory-service",
+        "message": "健康探测间歇失败",
+        "request_id": "req-21"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "0000015",
+        "service_name": "inventory-service",
+        "summary": "更新日志采样率"
+      }
+    ],
+    "expected_root_cause_service": "order-gateway",
+    "expected_action_type": "clear_alert_storm",
+    "expected_evidence_ids": [
+      "L21-1"
+    ],
+    "expected_runbook_doc_id": "rb04"
+  },
+  {
+    "case_id": "C22",
+    "category": "alert_storm",
+    "service_name": "payment-worker",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "alert_count": 230,
+        "affected_services": 3
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L22-0",
+        "service_name": "payment-worker",
+        "message": "旁路 slow_sql 已结束",
+        "request_id": "old"
+      },
+      {
+        "log_id": "L22-1",
+        "service_name": "order-gateway",
+        "message": "告警风暴，网关注入后库存支付同时失败",
+        "request_id": "req-22"
+      },
+      {
+        "log_id": "L22-2",
+        "service_name": "payment-worker",
+        "message": "订单处理异常",
+        "request_id": "req-22"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "0000016",
+        "service_name": "payment-worker",
+        "summary": "更新日志采样率"
+      }
+    ],
+    "expected_root_cause_service": "order-gateway",
+    "expected_action_type": "clear_alert_storm",
+    "expected_evidence_ids": [
+      "L22-1"
+    ],
+    "expected_runbook_doc_id": "rb04"
+  },
+  {
+    "case_id": "C23",
+    "category": "alert_storm",
+    "service_name": "order-gateway",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "alert_count": 280,
+        "affected_services": 3
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L23-0",
+        "service_name": "payment-worker",
+        "message": "上个窗口 bad_config 已回滚",
+        "request_id": "old"
+      },
+      {
+        "log_id": "L23-1",
+        "service_name": "order-gateway",
+        "message": "共同入口演练标记，重复告警持续",
+        "request_id": "req-23"
+      },
+      {
+        "log_id": "L23-2",
+        "service_name": "order-gateway",
+        "message": "请求延迟上升",
+        "request_id": "req-23"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "0000017",
+        "service_name": "order-gateway",
+        "summary": "更新日志采样率"
+      }
+    ],
+    "expected_root_cause_service": "order-gateway",
+    "expected_action_type": "clear_alert_storm",
+    "expected_evidence_ids": [
+      "L23-1"
+    ],
+    "expected_runbook_doc_id": "rb04"
+  },
+  {
+    "case_id": "C24",
+    "category": "alert_storm",
+    "service_name": "inventory-service",
+    "metrics_snapshot": {
+      "order-gateway": {
+        "alert_count": 330,
+        "affected_services": 3
+      },
+      "inventory-service": {
+        "p95_ms": 80
+      },
+      "payment-worker": {
+        "p95_ms": 110
+      }
+    },
+    "logs": [
+      {
+        "log_id": "L24-0",
+        "service_name": "payment-worker",
+        "message": "独立请求的 Redis 超时已恢复",
+        "request_id": "old"
+      },
+      {
+        "log_id": "L24-1",
+        "service_name": "order-gateway",
+        "message": "演练触发级联异常，三端日志共享请求 ID",
+        "request_id": "req-24"
+      },
+      {
+        "log_id": "L24-2",
+        "service_name": "inventory-service",
+        "message": "告警重复投递",
+        "request_id": "req-24"
+      }
+    ],
+    "change_events": [
+      {
+        "commit_sha": "0000018",
+        "service_name": "inventory-service",
+        "summary": "更新日志采样率"
+      }
+    ],
+    "expected_root_cause_service": "order-gateway",
+    "expected_action_type": "clear_alert_storm",
+    "expected_evidence_ids": [
+      "L24-1"
+    ],
+    "expected_runbook_doc_id": "rb04"
+  }
+]
