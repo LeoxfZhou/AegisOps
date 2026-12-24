@@ -2,7 +2,7 @@
 
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-111827) ![FastAPI](https://img.shields.io/badge/FastAPI-Python_3.12-009688) ![LangGraph](https://img.shields.io/badge/LangGraph-HITL-23534b) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16_·_pgvector-336791) ![Redis](https://img.shields.io/badge/Redis-7-b91c1c)
 
-**[在线体验 War Room →](https://leoxfzhou.github.io/-/)** · 浏览器内模拟，无需登录或 API Key
+**[在线体验 War Room →](https://leoxfzhou.github.io/AegisOps/)** · 浏览器内模拟，无需登录或 API Key
 
 订单网关报错，问题出在网关、库存还是支付？AegisOps 把服务拓扑、实时指标、模型证据与修复审批放在同一张工作台上。值班人员可以逐条检查根因引用，决定是否执行修复，再通过订单探测验证恢复。
 
